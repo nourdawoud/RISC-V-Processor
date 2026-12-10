@@ -38,8 +38,6 @@ module PC_BranchLogic_tb;
         .next_pc(next_pc)
     );
 
-    always #5 clk = ~clk;
-
     task check_branch;
         input [8*20-1:0] branch_name;
         input [2:0] test_funct3;
@@ -82,7 +80,8 @@ module PC_BranchLogic_tb;
         LessUnsigned = 1'b0;
         errors = 0;
 
-        @(posedge clk);
+        #5;
+        clk = 1'b1;
         #1;
         if (pc === 64'd0)
             $display("PASS: PC reset");
@@ -91,6 +90,7 @@ module PC_BranchLogic_tb;
             errors = errors + 1;
         end
 
+        clk = 1'b0;
         reset = 1'b0;
         #1;
         if (pc_plus4 === 64'd4 && next_pc === 64'd4)
@@ -100,7 +100,8 @@ module PC_BranchLogic_tb;
             errors = errors + 1;
         end
 
-        @(posedge clk);
+        #5;
+        clk = 1'b1;
         #1;
         if (pc === 64'd4)
             $display("PASS: PC sequential update");
@@ -108,6 +109,7 @@ module PC_BranchLogic_tb;
             $display("FAIL: PC sequential update, got %h", pc);
             errors = errors + 1;
         end
+        clk = 1'b0;
 
         check_branch("BEQ taken", 3'b000, 1'b1, 1'b0, 1'b0, 1'b1, 64'd20);
         check_branch("BEQ not taken", 3'b000, 1'b0, 1'b0, 1'b0, 1'b0, 64'd8);
@@ -122,10 +124,54 @@ module PC_BranchLogic_tb;
         check_branch("BGEU taken", 3'b111, 1'b0, 1'b0, 1'b0, 1'b1, 64'd20);
         check_branch("BGEU not taken", 3'b111, 1'b0, 1'b0, 1'b1, 1'b0, 64'd8);
 
-        check_branch("Branch disabled", 3'b000, 1'b1, 1'b1, 1'b1, 1'b1, 64'd20);
+        Branch = 1'b1;
+        funct3 = 3'b000;
+        Zero = 1'b1;
+        branch_immediate = 64'd16;
+        #1;
+        if (PCSrc === 1'b1 && next_pc === 64'd20)
+            $display("PASS: Branch target selected for PC update");
+        else begin
+            $display("FAIL: Branch target selection, PCSrc=%b next_pc=%h", PCSrc, next_pc);
+            errors = errors + 1;
+        end
+
+        #5;
+        clk = 1'b1;
+        #1;
+        if (pc === 64'd20)
+            $display("PASS: PC updates to branch target");
+        else begin
+            $display("FAIL: PC branch update, got %h", pc);
+            errors = errors + 1;
+        end
+        clk = 1'b0;
+
+        funct3 = 3'b100;
+        Less = 1'b1;
+        branch_immediate = -64'sd8;
+        #1;
+        if (PCSrc === 1'b1 && branch_target === 64'd12 && next_pc === 64'd12)
+            $display("PASS: Backward branch target calculation");
+        else begin
+            $display("FAIL: Backward branch target, target=%h next_pc=%h", branch_target, next_pc);
+            errors = errors + 1;
+        end
+
+        #5;
+        clk = 1'b1;
+        #1;
+        if (pc === 64'd12)
+            $display("PASS: PC updates to backward branch target");
+        else begin
+            $display("FAIL: Backward branch PC update, got %h", pc);
+            errors = errors + 1;
+        end
+        clk = 1'b0;
+
         Branch = 1'b0;
         #1;
-        if (PCSrc === 1'b0 && next_pc === 64'd8)
+        if (PCSrc === 1'b0 && next_pc === 64'd16)
             $display("PASS: Branch disabled selects PC + 4");
         else begin
             $display("FAIL: Branch disabled, PCSrc=%b next_pc=%h", PCSrc, next_pc);
@@ -135,22 +181,10 @@ module PC_BranchLogic_tb;
         Branch = 1'b1;
         funct3 = 3'b010;
         #1;
-        if (PCSrc === 1'b0 && next_pc === 64'd8)
+        if (PCSrc === 1'b0 && next_pc === 64'd16)
             $display("PASS: Unsupported funct3 selects PC + 4");
         else begin
             $display("FAIL: Unsupported funct3, PCSrc=%b next_pc=%h", PCSrc, next_pc);
-            errors = errors + 1;
-        end
-
-        Branch = 1'b1;
-        funct3 = 3'b100;
-        Less = 1'b1;
-        branch_immediate = -64'sd8;
-        #1;
-        if (PCSrc === 1'b1 && branch_target === 64'hFFFFFFFFFFFFFFFC && next_pc === 64'hFFFFFFFFFFFFFFFC)
-            $display("PASS: Backward branch target calculation");
-        else begin
-            $display("FAIL: Backward branch target, target=%h next_pc=%h", branch_target, next_pc);
             errors = errors + 1;
         end
 
