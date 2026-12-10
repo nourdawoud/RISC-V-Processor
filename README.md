@@ -84,7 +84,40 @@ The single-cycle next-PC path selects between:
 
 The branch offset is supplied by the Immediate Generator. The current Immediate Generator in this repository produces the B-type immediate with bit 0 already zero, so the branch target adder must not shift it a second time.
 
-The branch comparison interface must be agreed with the ALU and Control Unit members before full CPU integration.
+### ALU and branch interface agreement
+
+Use a 4-bit `ALUControl` signal with this operation encoding so the ALU and Control Unit can be integrated consistently:
+
+| ALUControl | Operation |
+|---|---|
+| `0000` | AND |
+| `0001` | OR |
+| `0010` | ADD |
+| `0011` | XOR |
+| `0100` | SLL |
+| `0101` | SRL |
+| `0110` | SUB |
+| `0111` | SLT (signed comparison) |
+| `1000` | SLTU (unsigned comparison) |
+
+The ALU interface must provide:
+- `Result[63:0]`: the result of the selected ALU operation.
+- `Zero`: 1 when `A == B`, otherwise 0.
+- `Less`: 1 when signed `A < B`, otherwise 0.
+- `LessUnsigned`: 1 when unsigned `A < B`, otherwise 0.
+
+The three comparison flags are based on the current ALU operands `A` and `B`. The Branch Logic uses them with `funct3` as follows:
+
+| funct3 | Branch instruction | Branch condition |
+|---|---|---|
+| `000` | BEQ | `Zero` |
+| `001` | BNE | `~Zero` |
+| `100` | BLT | `Less` |
+| `101` | BGE | `~Less` |
+| `110` | BLTU | `LessUnsigned` |
+| `111` | BGEU | `~LessUnsigned` |
+
+The Control Unit must assert `Branch` for branch instructions. The branch comparison interface and operation encoding in this section are the integration contract for the ALU, Control Unit, and Branch Logic.
 
 ## Shared Task 5 — Memories and CPU Integration
 
