@@ -143,10 +143,15 @@ The five stages are:
 5. WB — Write Back
 
 Pipeline registers carry information from one stage to the next:
-- IF/ID
-- ID/EX
-- EX/MEM
-- MEM/WB
+
+| Pipeline register | Between stages | Width shown in Lecture 9 |
+|---|---|---:|
+| IF/ID | IF and ID | 96 bits |
+| ID/EX | ID and EX | 256 bits |
+| EX/MEM | EX and MEM | 193 bits |
+| MEM/WB | MEM and WB | 128 bits |
+
+These are the widths shown for the lecture's illustrated datapath. The fields packed into each register must match the data and control signals used by the team's implementation.
 
 Lecture 9 shows the IF/ID register carrying the 32-bit fetched instruction and the 64-bit PC address, for a total width of 96 bits. The Task 4 pipeline contribution therefore includes an IF/ID register that stores these two fields on the active clock edge.
 
