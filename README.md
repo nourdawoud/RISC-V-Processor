@@ -2,682 +2,197 @@
 
 ## Project Overview
 
-This project focuses on the design, implementation, and simulation of a complete **Single-Cycle RISC-V Processor** using **Verilog HDL**.
+This project implements and simulates a 64-bit single-cycle RISC-V processor using Verilog HDL. The design follows the single-cycle datapath taught in the course and is intended for simulation only; FPGA deployment is not required.
 
-The processor follows the single-cycle datapath introduced in the course and integrates all required components into one complete CPU.
-
-The project is developed and simulated using **Xilinx Vivado Design Suite**. The processor is intended for **simulation only** and will not be deployed on FPGA hardware.
-
-The design also merges the **Main Control Unit** and **ALU Control Unit** into a single **Control Unit**.
-
----
-
-## Objectives
-
-The main objectives of this project are to:
-
-- Understand the internal structure and operation of a processor.
-- Design the main building blocks of a RISC-V CPU using Verilog.
-- Integrate all components into a complete single-cycle datapath.
-- Execute RISC-V machine-code instructions.
-- Simulate and debug the processor using Vivado.
-- Analyze simulation waveforms to verify correct execution.
-- Verify PC updates, register operations, ALU operations, memory operations, and branching.
-- Produce a professional IEEE-format hardware design report.
-- Present the complete processor design and simulation results.
-
----
-
-## Processor Architecture
-
-The processor follows a **Single-Cycle RISC-V Datapath**, where each instruction is fetched, decoded, executed, and completed within one clock cycle.
-
-### High-Level Datapath
-
-```text
-                         ┌─────────────────┐
-                         │ Program Counter │
-                         │      (PC)       │
-                         └────────┬────────┘
-                                  │
-                                  ▼
-                       ┌────────────────────┐
-                       │ Instruction Memory │
-                       └─────────┬──────────┘
-                                 │
-                                 ▼
-                       ┌────────────────────┐
-                       │   Control Unit     │
-                       │ Main + ALU Control │
-                       └─────────┬──────────┘
-                                 │
-              ┌──────────────────┼──────────────────┐
-              │                  │                  │
-              ▼                  ▼                  ▼
-      ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
-      │ Register File│   │   ImmGen     │   │  ALU Control │
-      └──────┬───────┘   └──────────────┘   └──────────────┘
-             │
-             ▼
-        ┌─────────┐
-        │   ALU   │
-        └────┬────┘
-             │
-       ┌─────┴─────┐
-       │           │
-       ▼           ▼
-┌──────────────┐ ┌──────────────┐
-│ Data Memory  │ │ Branch Logic │
-└──────┬───────┘ └──────┬───────┘
-       │                │
-       ▼                ▼
-   ┌─────────┐     ┌─────────┐
-   │ MemToReg│     │ Next PC │
-   │   MUX    │     │   MUX   │
-   └────┬────┘     └────┬────┘
-        │               │
-        ▼               │
-   Register File ◄──────┘
-```
-
----
-
-## Main Components
-
-The processor consists of the following major modules:
-
-### 1. Program Counter (PC)
-
-The Program Counter stores the address of the current instruction.
-
-Responsibilities:
-
-- Hold the current instruction address.
-- Update the PC every clock cycle.
-- Support sequential execution using `PC + 4`.
-- Support branch target addresses.
-
----
-
-### 2. Instruction Memory
-
-Instruction Memory stores the machine-code instructions executed by the processor.
-
-Responsibilities:
-
-- Store the test RISC-V program.
-- Provide the instruction corresponding to the current PC.
-- Use word-aligned addressing.
-- Be preloaded with machine-code instructions.
-
-The instruction memory contents are stored in:
-
-```text
-memory/instructions.mem
-```
-
----
-
-### 3. Control Unit
-
-The Control Unit combines the functionality of the:
-
-- Main Control Unit
-- ALU Control Unit
-
-It decodes the instruction and generates the required control signals.
-
-### Control Signals
-
-The required control signals are:
-
-```text
-RegWrite
-MemWrite
-MemRead
-ALUSrc
-MemToReg
-Branch
-ALUControl
-```
-
-The ALU operation is generated directly from the instruction's opcode and relevant function fields.
-
----
-
-### 4. Register File
-
-The Register File contains:
-
-- 32 registers
-- Two read ports
-- One write port
-- Synchronous write
-- Asynchronous read
-
-Important requirement:
-
-```text
-x0 = 0
-```
-
-The value of register `x0` must always remain zero.
-
----
-
-### 5. Immediate Generator
-
-The Immediate Generator extracts and sign-extends immediate values from instructions.
-
-It supports the required immediate formats for:
-
-- `addi`
-- `andi`
-- `ori`
-- `xori`
-- `ld`
-- `sd`
-- `beq`
-- Shift-immediate instructions such as:
-  - `slli`
-  - `srli`
-
----
-
-### 6. ALU
-
-The Arithmetic Logic Unit performs arithmetic, logical, and shift operations.
-
-The required operations include:
-
-- `add`
-- `sub`
-- `and`
-- `or`
-- `xor`
-- `sll`
-- `srl`
-
-The ALU receives its operation from the `ALUControl` signal generated by the Control Unit.
-
----
-
-### 7. Data Memory
-
-Data Memory is used for load and store operations.
-
-The processor must support:
-
-- `ld` — Load Doubleword
-- `sd` — Store Doubleword
-
-The memory should be allocated with enough space to comfortably support the selected design and test program.
-
----
-
-### 8. Branch Logic
-
-The Branch Logic determines whether a branch should be taken.
-
-The processor must support the required branching instructions, including:
-
-- `beq`
-- `blt`
-- Other required branch instructions specified by the project.
-
-The branch logic works together with:
-
-- ALU comparison
-- Branch control signal
-- Branch target calculation
-- Next-PC selection
-
----
-
-## Supported Instruction Set
-
-The processor is required to support the following instruction categories.
-
-### R-Type Instructions
-
-Arithmetic and logical operations:
-
-```text
-add
-sub
-and
-or
-xor
-sll
-srl
-```
-
-### I-Type Arithmetic Instructions
-
-```text
-addi
-andi
-ori
-xori
-```
-
-### Immediate Shift Instructions
-
-```text
-slli
-srli
-```
-
-### Memory Instructions
-
-64-bit doubleword operations:
-
-```text
-ld
-sd
-```
-
-### Branch Instructions
-
-The processor must support the required branch instructions, including:
-
-```text
-beq
-blt
-```
-
-and other required branch instructions specified by the project.
-
----
-
-## Instruction Execution Flow
-
-Each instruction follows the single-cycle datapath:
-
-### 1. Instruction Fetch
-
-The PC provides the address to Instruction Memory.
-
-```text
-PC → Instruction Memory
-```
-
-The instruction is fetched from memory.
-
----
-
-### 2. Instruction Decode
-
-The instruction is decoded by the Control Unit.
-
-The Register File reads the required source registers.
-
-At the same time, the Immediate Generator extracts the immediate value when required.
-
----
-
-### 3. Execute
-
-The ALU performs the required operation.
-
-Depending on the instruction:
-
-```text
-Register Data
-      OR
-Immediate
-      ↓
-     ALU
-```
-
-The `ALUSrc` control signal determines the second ALU input.
-
----
-
-### 4. Memory Access
-
-For memory instructions:
-
-```text
-ld → Read Data Memory
-sd → Write Data Memory
-```
-
-For other instructions, the Data Memory is not used.
-
----
-
-### 5. Write Back
-
-The result written to the Register File is selected using the `MemToReg` signal.
-
-For example:
-
-```text
-ALU Result ──────┐
-                 ├──→ Register File
-Memory Data ─────┘
-```
-
----
-
-### 6. PC Update
-
-Normally:
-
-```text
-Next PC = PC + 4
-```
-
-For a taken branch:
-
-```text
-Next PC = Branch Target
-```
-
-The branch decision determines which address is selected.
-
----
-
-## Example Instructions
-
-Example instructions that can be used while testing the processor include:
-
-```assembly
-addi x1, x0, 5
-beq  x13, x14, Label
-sd   x3, 0(x0)
-slli x4, x9, 3
-```
-
-These instructions must be converted into machine code before being loaded into Instruction Memory.
-
-The official test program will be provided later as specified by the project instructions.
-
----
-
-## Machine Code
-
-The processor executes machine-code instructions stored in:
-
-```text
-memory/instructions.mem
-```
-
-The machine code can be generated using a suitable RISC-V assembler or online RISC-V tool.
-
-The generated instructions are then loaded into Instruction Memory for simulation.
-
----
-
-## Simulation and Verification
-
-The processor will be simulated using **Vivado's built-in simulator**.
-
-The simulation should demonstrate correct behavior of the complete CPU.
-
-Important signals and operations to observe include:
-
-- PC updates
-- Instruction fetching
-- Instruction execution
-- Register reads
-- Register writes
-- ALU inputs
-- ALU outputs
-- Control signals
-- Immediate values
-- Memory reads
-- Memory writes
-- Branch decisions
-- Next PC selection
-
-Waveforms should be captured and included in the project documentation.
-
----
-
-## Testing Strategy
-
-Testing is performed at two levels.
-
-### Individual Module Testing
-
-Each individual module should have a simple testbench demonstrating its correct functionality.
-
-Examples:
-
-```text
-ALU_tb.v
-ControlUnit_tb.v
-RegisterFile_tb.v
-ImmGen_tb.v
-```
-
-The testbenches should verify the main functionality of their corresponding modules.
-
----
-
-### Full CPU Testing
-
-After integrating all modules, the complete processor should be tested using a RISC-V machine-code program.
-
-The full CPU simulation should verify:
-
-- Correct instruction fetching
-- Correct instruction decoding
-- Correct ALU operation
-- Correct register updates
-- Correct memory operations
-- Correct branch behavior
-- Correct PC updates
-
----
-
-## Project Structure
-
-```text
-RISC-V-Processor/
-│
-├── README.md
-│
-├── src/
-│   ├── ALU.v
-│   ├── ControlUnit.v
-│   ├── RegisterFile.v
-│   ├── ImmGen.v
-│   ├── PC.v
-│   ├── BranchLogic.v
-│   ├── InstructionMemory.v
-│   ├── DataMemory.v
-│   └── CPU.v
-│
-├── testbench/
-│   ├── ALU_tb.v
-│   ├── ControlUnit_tb.v
-│   ├── RegisterFile_tb.v
-│   ├── ImmGen_tb.v
-│   └── CPU_tb.v
-│
-├── memory/
-│   └── instructions.mem
-│
-└── docs/
-    ├── datapath/
-    ├── control-table/
-    ├── waveforms/
-    ├── IEEE_Report.pdf
-    └── Presentation.pdf
-```
-
-### Directory Description
-
-| Directory / File | Purpose |
-|---|---|
-| `src/` | Verilog source modules |
-| `testbench/` | Individual and CPU testbenches |
-| `memory/` | Machine-code instruction memory |
-| `docs/datapath/` | Datapath diagrams and related documentation |
-| `docs/control-table/` | Control-unit truth tables |
-| `docs/waveforms/` | Simulation waveform screenshots |
-| `docs/IEEE_Report.pdf` | Final IEEE-format project report |
-| `docs/Presentation.pdf` | Final project presentation |
-| `README.md` | Project documentation |
-
----
+The team has four members. Tasks 1–4 are individual responsibilities, while Task 5 (instruction memory, data memory, and top-level integration) is shared by all team members.
 
 ## Tools
 
-The project uses:
+- Verilog HDL
+- AMD Vivado Design Suite or Intel Quartus Prime Lite Edition
+- A RISC-V assembler or another tool that generates machine code
 
-### Vivado Design Suite
+The selected HDL tool is used for design and simulation only.
 
-Used for:
+## Required Processor
 
-- Verilog development
-- RTL simulation
-- Waveform analysis
-- Debugging
+The required processor uses a single-cycle datapath. The Main Control Unit and ALU Control Unit are combined into one Control Unit.
 
-The project is **simulation only** and does not require FPGA deployment.
+### Required instruction categories
 
-### Verilog HDL
+| Category | Instructions |
+|---|---|
+| R-type arithmetic and logic | `add`, `sub`, `and`, `or`, `xor`, `sll`, `srl` |
+| I-type arithmetic and logic | `addi`, `andi`, `ori`, `xori` |
+| Immediate shifts | `slli`, `srli` |
+| 64-bit memory access | `ld`, `sd` |
+| Branches | `beq`, `blt`, and the other branch instructions required by the project |
 
-Used to implement all processor components.
+### Main components
 
-### RISC-V Assembler / Online Tool
+- Program Counter and next-PC selection
+- Instruction Memory
+- Combined Control Unit
+- 32 × 64-bit Register File
+- Immediate Generator
+- ALU
+- Data Memory
+- Branch target and branch decision logic
+- Multiplexers and internal datapath connections
 
-Used to convert RISC-V assembly instructions into machine code.
+The Register File must have two asynchronous read ports, one synchronous write port, and a hard-wired zero register (`x0`).
 
----
+## Individual Task Assignment
+
+Each member is responsible for one of Tasks 1–4 and must provide a Verilog implementation, an explanation, and an individual testbench.
+
+| Task | Responsible member | Responsibility |
+|---|---|---|
+| Task 1 | Habiba | ALU and arithmetic/logic design |
+| Task 2 | Ahmed Abosdeira | Main Control Unit and ALU Control Unit combined |
+| Task 3 | Tarek | Register File and Immediate Generator |
+| Task 4 | Nour | Program Counter, Branch Logic, and PC Update |
+| Task 5 | All members | Instruction Memory, Data Memory, and top-level CPU integration |
+
+Additional team responsibilities recorded in the team allocation:
+- Habiba: IEEE-format report
+- Nour: project presentation
+- All members: final integration, testing, debugging, and documentation
+
+## Task 4 — Program Counter, Branch Logic, and PC Update
+
+Task 4 implements the components responsible for instruction sequencing.
+
+Required components:
+- PC register, updated on each active clock edge
+- PC + 4 calculation
+- Branch target calculation
+- Branch decision logic
+- Next-PC multiplexer
+- Correct branch handling
+
+Individual deliverables:
+- `src/PC.v`
+- `src/BranchLogic.v`
+- `testbench/PC_BranchLogic_tb.v`
+- Simulation results and waveforms
+- A clear explanation of the implementation
+
+The single-cycle next-PC path selects between:
+- `PC + 4` when the instruction is not a taken branch
+- `PC + branch_offset` when the branch is taken
+
+The branch offset is supplied by the Immediate Generator. The current Immediate Generator in this repository produces the B-type immediate with bit 0 already zero, so the branch target adder must not shift it a second time.
+
+The branch comparison interface must be agreed with the ALU and Control Unit members before full CPU integration.
+
+## Shared Task 5 — Memories and CPU Integration
+
+All four members work together on Task 5 after their individual modules have been implemented and tested.
+
+The shared work includes:
+- Preloaded Instruction Memory with word-aligned addressing
+- Data Memory supporting `ld` and `sd`
+- CPU top-level module
+- Connections between the PC, instruction memory, control unit, register file, ALU, Immediate Generator, data memory, branch logic, and multiplexers
+- Integrated testbench and full CPU simulation
+
+## Testing and Verification
+
+No test program is provided. Each team must write its own RISC-V test program, convert it to machine code, and load it into Instruction Memory.
+
+Each student must also write an individual testbench for their assigned module.
+
+The full CPU simulation must demonstrate:
+- PC updates
+- Instruction execution
+- Register writes
+- ALU outputs
+- Memory reads and writes
+- Branching
+
+Keep simulation waveforms and document the results for the report and project discussion.
 
 ## Project Deliverables
 
-### Individual Work
-
-Each student must submit:
-
-- One Verilog module they implemented.
-- A clear explanation of the module.
-- A simple testbench demonstrating correct functionality.
-
-The individual task file should follow the required naming format:
-
-```text
-NAME_ID_TASK_NO.v
-```
-
----
-
-### Group Work
-
-The group submission must contain:
-
-1. Complete CPU with all modules integrated.
-2. Instruction memory file containing the test machine code.
-3. Simulation results showing:
-   - PC updates
-   - Instruction execution
-   - Register writes
-   - ALU outputs
-   - Memory reads/writes
-   - Branching
-4. Professional IEEE-format report.
-5. 10–15 minute presentation demonstrating the design and results.
-
----
-
-## IEEE Report
-
-The final report is stored in:
-
-```text
-docs/IEEE_Report.pdf
-```
-
-The report should contain:
-
-- Introduction
-- Datapath diagram
-- Design methodology
-- Control-unit truth table
-- Explanation of modules
-- Full simulation waveforms
-- Conclusion
-
-The report should follow the provided IEEE paper template.
-
----
-
-## Presentation
-
-The final presentation is stored in:
-
-```text
-docs/Presentation.pdf
-```
-
-The presentation should demonstrate:
-
-- Project overview
-- Processor architecture
-- Main components
-- Control unit
-- Instruction execution
+### Individual work
+- Verilog module(s) for the assigned task
+- Explanation of the module's purpose and implementation
+- Individual testbench
 - Simulation results
-- Waveforms
-- Final results
 
-The required presentation duration is:
+### Group work
+- Complete integrated CPU
+- Instruction memory file containing the team's machine-code test program
+- Simulation results and waveforms
+- IEEE-format report
+- 10–15 minute presentation
+
+The IEEE report should include an introduction, datapath diagram, design methodology, control-unit truth table, module explanations, full simulation waveforms, and conclusion.
+
+## Bonus Extension — Five-Stage Pipelined Processor
+
+The course Lecture 9 introduces a five-stage pipelined datapath. This is kept separate from the required single-cycle processor so the bonus work does not change the required single-cycle implementation.
+
+The five stages are:
+
+1. IF — Instruction Fetch
+2. ID — Instruction Decode and Register Read
+3. EX — Execute or Address Calculation
+4. MEM — Memory Access
+5. WB — Write Back
+
+Pipeline registers carry information from one stage to the next:
+- IF/ID
+- ID/EX
+- EX/MEM
+- MEM/WB
+
+Lecture 9 shows the IF/ID register carrying the 32-bit fetched instruction and the 64-bit PC address, for a total width of 96 bits. The Task 4 pipeline contribution therefore includes an IF/ID register that stores these two fields on the active clock edge.
+
+The pipelined datapath also introduces hazards:
+- Structural hazards
+- Data hazards
+- Control (branch) hazards
+
+Lecture 9 discusses stalls, bubbles, forwarding, and branch handling. Any further pipeline control or hazard-management requirements should follow the instructor's specific bonus instructions.
+
+### Task 4 pipeline file
+
+- `src/pipeline/IF_ID_Register.v`
+- `testbench/pipeline/IF_ID_Register_tb.v`
+
+This register is part of the bonus pipeline extension only. It is not inserted into the required single-cycle datapath.
+
+## Repository Structure
 
 ```text
-10–15 minutes
+RISC-V-Processor/
+├── README.md
+├── src/
+│   ├── PC.v
+│   ├── BranchLogic.v
+│   ├── ImmediateGenerator.v
+│   ├── RegisterFile.v
+│   └── pipeline/
+│       └── IF_ID_Register.v
+├── testbench/
+│   ├── PC_BranchLogic_tb.v
+│   ├── ImmediateGenerator_tb.v
+│   ├── RegisterFile_tb.v
+│   └── pipeline/
+│       └── IF_ID_Register_tb.v
+├── docs/
+└── memory/
+    └── instructions.mem
 ```
 
----
+The structure will grow as the remaining individual modules and the shared Task 5 components are added.
 
-## Project Status
+## Git Workflow
 
-Current development stages:
+Work on the assigned feature branch:
 
-```text
-[ ] ALU implementation
-[ ] Control Unit implementation
-[ ] Register File implementation
-[ ] Immediate Generator implementation
-[ ] PC and Branch Logic implementation
-[ ] Instruction Memory implementation
-[ ] Data Memory implementation
-[ ] CPU Top-Level integration
-[ ] Individual testbenches
-[ ] Full CPU simulation
-[ ] Machine-code test program
-[ ] Waveform analysis
-[ ] IEEE report
-[ ] Presentation
-```
+`task-4-pc-branch`
 
----
-
-## Course Information
-
-**Course:** CSC311 – Introduction to Computer Architecture
-
-**Project:** Single-Cycle RISC-V Processor Design
-
-**University:** Nile University
-
-**School:** ITCS
-
-**Semester:** SPR'26
-
-**Implementation Language:** Verilog HDL
-
-**Simulation Tool:** Xilinx Vivado Design Suite
-
----
-
-## Academic Integrity
-
-All submitted work must be original.
-
-Copying Verilog code or design files from another group or external sources is strictly prohibited according to the project specification and may result in disciplinary action.
+Do not commit Task 4 changes to `main` or to another member's branch. Merge into the team branch only through the team's agreed review and integration process.
