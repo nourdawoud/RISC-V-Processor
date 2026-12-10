@@ -7,6 +7,7 @@ module BranchLogic (
     input  wire [2:0]  funct3,
     input  wire        Zero,
     input  wire        Less,
+    input  wire        LessUnsigned,
     output reg         PCSrc,
     output wire [63:0] pc_plus4,
     output wire [63:0] branch_target,
@@ -22,7 +23,11 @@ module BranchLogic (
         if (Branch) begin
             case (funct3)
                 3'b000: PCSrc = Zero;
+                3'b001: PCSrc = ~Zero;
                 3'b100: PCSrc = Less;
+                3'b101: PCSrc = ~Less;
+                3'b110: PCSrc = LessUnsigned;
+                3'b111: PCSrc = ~LessUnsigned;
                 default: PCSrc = 1'b0;
             endcase
         end
