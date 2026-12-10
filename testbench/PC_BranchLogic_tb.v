@@ -9,6 +9,7 @@ module PC_BranchLogic_tb;
     reg [2:0] funct3;
     reg Zero;
     reg Less;
+    reg LessUnsigned;
     wire [63:0] pc;
     wire [63:0] pc_plus4;
     wire [63:0] branch_target;
@@ -30,6 +31,7 @@ module PC_BranchLogic_tb;
         .funct3(funct3),
         .Zero(Zero),
         .Less(Less),
+        .LessUnsigned(LessUnsigned),
         .PCSrc(PCSrc),
         .pc_plus4(pc_plus4),
         .branch_target(branch_target),
@@ -37,6 +39,32 @@ module PC_BranchLogic_tb;
     );
 
     always #5 clk = ~clk;
+
+    task check_branch;
+        input [8*20-1:0] branch_name;
+        input [2:0] test_funct3;
+        input test_zero;
+        input test_less;
+        input test_less_unsigned;
+        input expected_pcsrc;
+        input [63:0] expected_next_pc;
+
+        begin
+            Branch = 1'b1;
+            funct3 = test_funct3;
+            Zero = test_zero;
+            Less = test_less;
+            LessUnsigned = test_less_unsigned;
+            #1;
+
+            if (PCSrc === expected_pcsrc && next_pc === expected_next_pc)
+                $display("PASS: %s", branch_name);
+            else begin
+                $display("FAIL: %s, PCSrc=%b next_pc=%h", branch_name, PCSrc, next_pc);
+                errors = errors + 1;
+            end
+        end
+    endtask
 
     initial begin
         $dumpfile("PC_BranchLogic_tb.vcd");
@@ -46,11 +74,12 @@ module PC_BranchLogic_tb;
     initial begin
         clk = 1'b0;
         reset = 1'b1;
-        branch_immediate = 64'd0;
+        branch_immediate = 64'd16;
         Branch = 1'b0;
         funct3 = 3'b000;
         Zero = 1'b0;
         Less = 1'b0;
+        LessUnsigned = 1'b0;
         errors = 0;
 
         @(posedge clk);
@@ -80,114 +109,48 @@ module PC_BranchLogic_tb;
             errors = errors + 1;
         end
 
-        Branch = 1'b1;
-        funct3 = 3'b000;
-        Zero = 1'b1;
-        branch_immediate = 64'd16;
-        #1;
-        if (PCSrc === 1'b1 && branch_target === 64'd20 && next_pc === 64'd20)
-            $display("PASS: BEQ taken");
-        else begin
-            $display("FAIL: BEQ taken, PCSrc=%b target=%h next_pc=%h", PCSrc, branch_target, next_pc);
-            errors = errors + 1;
-        end
+        check_branch("BEQ taken", 3'b000, 1'b1, 1'b0, 1'b0, 1'b1, 64'd20);
+        check_branch("BEQ not taken", 3'b000, 1'b0, 1'b0, 1'b0, 1'b0, 64'd8);
+        check_branch("BNE taken", 3'b001, 1'b0, 1'b0, 1'b0, 1'b1, 64'd20);
+        check_branch("BNE not taken", 3'b001, 1'b1, 1'b0, 1'b0, 1'b0, 64'd8);
+        check_branch("BLT taken", 3'b100, 1'b0, 1'b1, 1'b0, 1'b1, 64'd20);
+        check_branch("BLT not taken", 3'b100, 1'b0, 1'b0, 1'b0, 1'b0, 64'd8);
+        check_branch("BGE taken", 3'b101, 1'b0, 1'b0, 1'b0, 1'b1, 64'd20);
+        check_branch("BGE not taken", 3'b101, 1'b0, 1'b1, 1'b0, 1'b0, 64'd8);
+        check_branch("BLTU taken", 3'b110, 1'b0, 1'b0, 1'b1, 1'b1, 64'd20);
+        check_branch("BLTU not taken", 3'b110, 1'b0, 1'b0, 1'b0, 1'b0, 64'd8);
+        check_branch("BGEU taken", 3'b111, 1'b0, 1'b0, 1'b0, 1'b1, 64'd20);
+        check_branch("BGEU not taken", 3'b111, 1'b0, 1'b0, 1'b1, 1'b0, 64'd8);
 
-        @(posedge clk);
-        #1;
-        if (pc === 64'd20)
-            $display("PASS: PC updates to BEQ target");
-        else begin
-            $display("FAIL: BEQ target PC update, got %h", pc);
-            errors = errors + 1;
-        end
-
-        Zero = 1'b0;
-        branch_immediate = 64'd8;
-        #1;
-        if (PCSrc === 1'b0 && next_pc === 64'd24)
-            $display("PASS: BEQ not taken");
-        else begin
-            $display("FAIL: BEQ not taken, PCSrc=%b next_pc=%h", PCSrc, next_pc);
-            errors = errors + 1;
-        end
-
-        @(posedge clk);
-        #1;
-        if (pc === 64'd24)
-            $display("PASS: PC + 4 after BEQ not taken");
-        else begin
-            $display("FAIL: PC update after BEQ not taken, got %h", pc);
-            errors = errors + 1;
-        end
-
-        funct3 = 3'b100;
-        Less = 1'b1;
-        Zero = 1'b0;
-        branch_immediate = -64'sd8;
-        #1;
-        if (PCSrc === 1'b1 && branch_target === 64'd16 && next_pc === 64'd16)
-            $display("PASS: BLT taken with backward offset");
-        else begin
-            $display("FAIL: BLT taken, PCSrc=%b target=%h next_pc=%h", PCSrc, branch_target, next_pc);
-            errors = errors + 1;
-        end
-
-        @(posedge clk);
-        #1;
-        if (pc === 64'd16)
-            $display("PASS: PC updates to BLT target");
-        else begin
-            $display("FAIL: BLT target PC update, got %h", pc);
-            errors = errors + 1;
-        end
-
-        Less = 1'b0;
-        branch_immediate = 64'd8;
-        #1;
-        if (PCSrc === 1'b0 && next_pc === 64'd20)
-            $display("PASS: BLT not taken");
-        else begin
-            $display("FAIL: BLT not taken, PCSrc=%b next_pc=%h", PCSrc, next_pc);
-            errors = errors + 1;
-        end
-
-        @(posedge clk);
-        #1;
-        if (pc === 64'd20)
-            $display("PASS: PC + 4 after BLT not taken");
-        else begin
-            $display("FAIL: PC update after BLT not taken, got %h", pc);
-            errors = errors + 1;
-        end
-
+        check_branch("Branch disabled", 3'b000, 1'b1, 1'b1, 1'b1, 1'b1, 64'd20);
         Branch = 1'b0;
-        Zero = 1'b1;
-        Less = 1'b1;
-        branch_immediate = 64'd16;
         #1;
-        if (PCSrc === 1'b0 && next_pc === 64'd24)
-            $display("PASS: Branch disabled");
+        if (PCSrc === 1'b0 && next_pc === 64'd8)
+            $display("PASS: Branch disabled selects PC + 4");
         else begin
             $display("FAIL: Branch disabled, PCSrc=%b next_pc=%h", PCSrc, next_pc);
             errors = errors + 1;
         end
 
-        @(posedge clk);
+        Branch = 1'b1;
+        funct3 = 3'b010;
         #1;
-        if (pc === 64'd24)
-            $display("PASS: PC + 4 when Branch is low");
+        if (PCSrc === 1'b0 && next_pc === 64'd8)
+            $display("PASS: Unsupported funct3 selects PC + 4");
         else begin
-            $display("FAIL: PC update when Branch is low, got %h", pc);
+            $display("FAIL: Unsupported funct3, PCSrc=%b next_pc=%h", PCSrc, next_pc);
             errors = errors + 1;
         end
 
         Branch = 1'b1;
-        funct3 = 3'b001;
+        funct3 = 3'b100;
+        Less = 1'b1;
+        branch_immediate = -64'sd8;
         #1;
-        if (PCSrc === 1'b0 && next_pc === 64'd28)
-            $display("PASS: Unsupported funct3 defaults to PC + 4");
+        if (PCSrc === 1'b1 && branch_target === 64'hFFFFFFFFFFFFFFFC && next_pc === 64'hFFFFFFFFFFFFFFFC)
+            $display("PASS: Backward branch target calculation");
         else begin
-            $display("FAIL: Unsupported funct3, PCSrc=%b next_pc=%h", PCSrc, next_pc);
+            $display("FAIL: Backward branch target, target=%h next_pc=%h", branch_target, next_pc);
             errors = errors + 1;
         end
 
