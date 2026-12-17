@@ -25,6 +25,12 @@ module ALU_tb;
         .LessUnsigned(LessUnsigned)
     );
 
+    // Dump all signals in ALU_tb and ALU to a VCD file for waveform viewing
+    initial begin
+        $dumpfile("ALU_tb.vcd");
+        $dumpvars(0, ALU_tb);
+    end
+
     task check;
         input [159:0] name;
         input [3:0]   op;
@@ -43,21 +49,18 @@ module ALU_tb;
                 Less === exp_less &&
                 LessUnsigned === exp_less_uns) begin
                 pass_count = pass_count + 1;
-                $display("PASS  %0s | op=%b A=%h B=%h -> Res=%h Z=%b L=%b LU=%b",
-                          name, op, a_in, b_in, Result, Zero, Less, LessUns);
+                $display("PASS  %0s | op=%b A=%h B=%h -> Res=%h BLZ=%b L=%b LU=%b",
+                          name, op, a_in, b_in, Result, BranchLogicZero, Less, LessUnsigned);
             end else begin
                 fail_count = fail_count + 1;
-                $display("FAIL  %0s | op=%b A=%h B=%h -> Res=%h Z=%b L=%b LU=%b (exp Res=%h Z=%b L=%b LU=%b)",
-                          name, op, a_in, b_in, Result, Zero, Less, LessUns,
+                $display("FAIL  %0s | op=%b A=%h B=%h -> Res=%h BLZ=%b L=%b LU=%b (exp Res=%h BLZ=%b L=%b LU=%b)",
+                          name, op, a_in, b_in, Result, BranchLogicZero, Less, LessUnsigned,
                           exp_result, exp_zero, exp_less, exp_less_uns);
             end
         end
     endtask
 
     initial begin
-        $dumpfile("ALU_tb.vcd");
-        $dumpvars(0, ALU_tb);
-
         // ---------------- ADD (0000) ----------------
         check("add basic",       4'b0000, 64'd10, 64'd5, 64'd15, 1'b0, 1'b0, 1'b0);
         check("add zero",        4'b0000, 64'd0,  64'd0, 64'd0,  1'b1, 1'b0, 1'b0);
@@ -111,6 +114,7 @@ module ALU_tb;
         // ---------------- undefined control code ----------------
         check("invalid code 2",  4'b1111, 64'd1, 64'd2, 64'd0, 1'b1, 1'b1, 1'b1);
 
+        #20;
         $display("-----------------------------------------");
         $display("ALU testbench finished: %0d passed, %0d failed", pass_count, fail_count);
         if (fail_count == 0) $display("ALL TESTS PASSED");
