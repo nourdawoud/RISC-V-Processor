@@ -164,12 +164,7 @@ Playground.
 
 All nine test cases passed successfully.
 
-**Insert the simulation log screenshot below:**
-
-```{=html}
-<!-- Replace the placeholder below with your simulation log image. -->
-```
-`[Insert Simulation Log Screenshot Here]`
+<img width="700" alt="Register File Simulation Log" src="https://github.com/user-attachments/assets/fbc48cef-be51-4748-8f6e-cccb63a372ce" />
 
 ### 6.2 Waveform
 
@@ -177,12 +172,7 @@ The waveform displays the clock, write control, register addresses,
 write data, and read outputs over simulation time. It helps verify the
 timing relationship between synchronous writes and asynchronous reads.
 
-**Insert the waveform screenshot below:**
-
-```{=html}
-<!-- Replace the placeholder below with your waveform image. -->
-```
-`[Insert Waveform Screenshot Here]`
+<img width="1000" alt="Register File Simulation Waveform" src="https://github.com/user-attachments/assets/4fac37f0-d723-4a16-bdf6-bb6ea84ad12f" />
 
 ## 7. Conclusion
 
