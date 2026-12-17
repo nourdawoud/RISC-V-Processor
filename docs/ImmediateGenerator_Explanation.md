@@ -1,4 +1,4 @@
-# Immediate Generator — Task 3
+# Immediate Generator 
 
 ## 1. Overview
 
@@ -185,13 +185,16 @@ The testbench contains 19 test cases covering the following scenarios:
 
 The design was simulated using **Icarus Verilog** on EDA Playground.
 
+
+## 6. Simulation Results
+
+The design was simulated using **Icarus Verilog** on EDA Playground.
+
 ### 6.1 Testbench Log
 
 All 19 test cases passed successfully.
 
-<!-- Insert Immediate Generator Simulation Log Screenshot Here -->
-
-![Immediate Generator Simulation Log](images/immediate-generator-test-results.png)
+<img width="116" alt="Immediate Generator Testbench Results" src="https://github.com/user-attachments/assets/d2f39cfc-0fe7-4d31-aa62-c9e82078e516" />
 
 ### 6.2 Waveform
 
@@ -199,9 +202,8 @@ The waveform displays the instruction input, immediate type selector, and genera
 
 It helps verify the combinational behavior of the module and confirms that the output updates when the input instruction or immediate type changes.
 
-<!-- Insert Immediate Generator Waveform Screenshot Here -->
+<img width="959" alt="Immediate Generator Waveform" src="https://github.com/user-attachments/assets/0c07c79a-d58c-431d-aad9-a747dbba7b93" />
 
-![Immediate Generator Simulation Waveform](images/immediate-generator-waveform.png)
 
 ## 7. Conclusion
 
