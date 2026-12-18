@@ -44,6 +44,15 @@ module CPU #(
     wire [3:0] ALUControl;
     wire [1:0] imm_type;
 
+    // Suppress architectural writes while the CPU is in reset.
+    wire RegWriteEnabled;
+    wire MemReadEnabled;
+    wire MemWriteEnabled;
+
+    assign RegWriteEnabled = RegWrite && !reset;
+    assign MemReadEnabled  = MemRead && !reset;
+    assign MemWriteEnabled = MemWrite && !reset;
+
     // Datapath signals.
     wire [63:0] pc_current;
     wire [31:0] instruction;
@@ -93,9 +102,9 @@ module CPU #(
         .opcode(opcode),
         .funct3(funct3),
         .funct7(funct7),
-        .RegWrite(RegWrite && !reset),
-        .MemWrite(MemWrite && !reset),
-        .MemRead(MemRead && !reset),
+        .RegWrite(RegWriteEnabled),
+        .MemWrite(MemWriteEnabled),
+        .MemRead(MemReadEnabled),
         .ALUSrc(ALUSrc),
         .MemToReg(MemToReg),
         .Branch(Branch),
@@ -177,9 +186,9 @@ module CPU #(
     assign writeback_data_out   = writeback_data;
     assign next_pc_out          = next_pc;
     assign alu_control_out      = ALUControl;
-    assign reg_write_out        = RegWrite && !reset;
-    assign mem_read_out         = MemRead && !reset;
-    assign mem_write_out        = MemWrite && !reset;
+    assign reg_write_out        = RegWriteEnabled;
+    assign mem_read_out         = MemReadEnabled;
+    assign mem_write_out        = MemWriteEnabled;
     assign branch_out           = Branch;
     assign pcsrc_out            = PCSrc;
 
