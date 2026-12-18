@@ -2,8 +2,8 @@
 
 module PipelinedCPU #(
     parameter IMEM_DEPTH = 256,
-    parameter PROGRAM_WORDS = 22,
-    parameter IMEM_FILE = "instructions.mem"
+    parameter PROGRAM_WORDS = 10,
+    parameter IMEM_FILE = "pipeline_instructions.mem"
 )(
     input  wire        clk,
     input  wire        reset,
