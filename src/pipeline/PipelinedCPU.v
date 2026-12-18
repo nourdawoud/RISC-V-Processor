@@ -359,9 +359,6 @@ module PipelinedCPU #(
     // Store data is the forwarded rs2 value, not the ALU immediate.
     // ----------------------------------------------------------------
     wire [63:0] ex_mem_pc;
-    wire [63:0] ex_mem_alu_result;
-    wire [63:0] ex_mem_pc_unused;
-    wire [4:0]  ex_mem_rd_unused;
     wire        ex_mem_MemWrite;
     wire        ex_mem_MemToReg;
 
@@ -382,17 +379,13 @@ module PipelinedCPU #(
         .pc_out(ex_mem_pc),
         .alu_result_out(ex_mem_alu_result),
         .store_data_out(ex_mem_store_data),
-        .rd_out(ex_mem_rd_unused),
+        .rd_out(ex_mem_rd),
 
         .RegWrite_out(ex_mem_RegWrite),
         .MemRead_out(ex_mem_MemRead),
         .MemWrite_out(ex_mem_MemWrite),
         .MemToReg_out(ex_mem_MemToReg)
     );
-
-    // Use a single, consistently named EX/MEM destination and ALU result.
-    assign ex_mem_rd = ex_mem_rd_unused;
-    assign ex_mem_alu_result = ex_mem_alu_result;
 
     // ----------------------------------------------------------------
     // MEM stage: 64-bit load/store access.
