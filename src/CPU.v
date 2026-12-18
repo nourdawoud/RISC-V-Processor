@@ -2,7 +2,7 @@
 
 module CPU #(
     parameter IMEM_DEPTH = 256,
-    parameter PROGRAM_WORDS = 9,
+    parameter PROGRAM_WORDS = 22,
     parameter IMEM_FILE = "instructions.mem"
 )(
     input  wire        clk,
