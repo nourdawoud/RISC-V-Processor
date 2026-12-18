@@ -2,7 +2,7 @@
 
 module InstructionMemory #(
     parameter DEPTH = 256,
-    parameter PROGRAM_WORDS = 9,
+    parameter PROGRAM_WORDS = 22,
     parameter INIT_FILE = "instructions.mem"
 )(
     input  wire [63:0] address,
