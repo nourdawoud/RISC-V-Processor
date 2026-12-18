@@ -24,6 +24,7 @@ module CPU_tb;
     integer pass_count;
     integer fail_count;
     integer cycle;
+    reg [63:0] expected_pc;
 
     CPU #(
         .IMEM_DEPTH(256),
@@ -95,12 +96,58 @@ module CPU_tb;
         $display("             20 TEST CASES");
         $display("================================================");
 
-        // Execute 20 instructions.
-        // BEQ skips one instruction.
-        // BLT skips one instruction.
+        // Execute the 20 instruction steps in the updated 22-word program.
+        // Check the branch decision BEFORE the active edge updates the PC.
         for (cycle = 0; cycle < 20; cycle = cycle + 1) begin
+
+            // BEQ at PC=64 must branch to PC=72.
+            if (pc_out === 64'd64) begin
+                check_value(instruction_out, 64'h00108463,
+                            "BEQ instruction is fetched at PC=64");
+                check_value({63'd0, branch_out}, 64'd1,
+                            "BEQ asserts Branch");
+                check_value({63'd0, pcsrc_out}, 64'd1,
+                            "BEQ condition is taken");
+                check_value(immediate_out, 64'd8,
+                            "BEQ immediate is +8");
+                check_value(next_pc_out, 64'd72,
+                            "BEQ selects branch target PC=72");
+            end
+
+            // BLT at PC=72 must branch to PC=80 because x2=3 and x1=5.
+            if (pc_out === 64'd72) begin
+                check_value(instruction_out, 64'h00114463,
+                            "BLT instruction is fetched at PC=72");
+                check_value({63'd0, branch_out}, 64'd1,
+                            "BLT asserts Branch");
+                check_value({63'd0, dut.Less}, 64'd1,
+                            "BLT signed comparison is true");
+                check_value({63'd0, pcsrc_out}, 64'd1,
+                            "BLT condition is taken");
+                check_value(immediate_out, 64'd8,
+                            "BLT immediate is +8");
+                check_value(next_pc_out, 64'd80,
+                            "BLT selects branch target PC=80");
+            end
+
             @(posedge clk);
             #1;
+
+            // Verify the actual sequential PC update after every instruction.
+            if (cycle < 16)
+                expected_pc = (cycle + 1) * 4;
+            else begin
+                case (cycle)
+                    16: expected_pc = 64'd72; // BEQ skips PC=68.
+                    17: expected_pc = 64'd80; // BLT skips PC=76.
+                    18: expected_pc = 64'd84; // ADDI at PC=80.
+                    19: expected_pc = 64'd88; // NOP at PC=84.
+                    default: expected_pc = 64'hxxxxxxxxxxxxxxxx;
+                endcase
+            end
+
+            check_value(pc_out, expected_pc,
+                        "PC trace after instruction step");
 
             $display(
                 "Cycle %0d | PC=%h | Instruction=%h | Next PC=%h",
