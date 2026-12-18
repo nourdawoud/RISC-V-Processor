@@ -113,7 +113,7 @@ Responsibilities:
 The instruction memory contents are stored in:
 
 ```text
-memory/instructions.mem
+instructions.mem
 ```
 
 ---
@@ -401,7 +401,7 @@ The official test program will be provided later as specified by the project ins
 The processor executes machine-code instructions stored in:
 
 ```text
-memory/instructions.mem
+instructions.mem
 ```
 
 The machine code can be generated using a suitable RISC-V assembler or online RISC-V tool.
@@ -693,6 +693,6 @@ The pipeline includes the IF, ID, EX, MEM, and WB stages, with pipeline register
 
 See [Pipeline_Implementation.md](docs/Pipeline_Implementation.md) for the architecture, source-file list, EDA Playground include list, and testbench instructions.
 
-Pipeline source files are in `src/pipeline/`, and their testbenches are in `testbench/pipeline/`. The pipeline integration test uses the root-level `instructions.mem` file.
+Pipeline source files are in `src/pipeline/`, and their testbenches are in `testbench/pipeline/`. The pipeline integration test uses the separate root-level `pipeline_instructions.mem` file; the single-cycle CPU continues to use `instructions.mem`.
 
-The pipeline implementation is not considered verified until its unit and integration testbenches have been run and their simulation logs reviewed.
+The pipeline integration testbench exercises arithmetic, forwarding, store/load, a load-use stall, taken-branch flushing, and the x0 invariant. The integration test is configured for the separate `pipeline_instructions.mem` program. See `docs/Pipeline_Implementation.md` for the program and simulation setup.
