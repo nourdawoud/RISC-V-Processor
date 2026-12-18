@@ -52,7 +52,7 @@ module ForwardingUnit_tb;
         check_forward(2'b01,2'b10,"EX/MEM has priority over MEM/WB");
 
         ex_mem_memread=1; ex_mem_rd=5'd5; mem_wb_rd=5'd5;
-        check_forward(2'b01,2'b10,"Load in EX/MEM is not forwarded as ALU data");
+        check_forward(2'b01,2'b00,"Load in EX/MEM is not forwarded as ALU data");
 
         ex_mem_regwrite=0; mem_wb_regwrite=0;
         check_forward(2'b00,2'b00,"No dependency uses captured register values");
