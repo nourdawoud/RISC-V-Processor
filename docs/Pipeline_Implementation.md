@@ -45,7 +45,24 @@ Pipeline testbenches are under `testbench/pipeline/`:
 - `ForwardingUnit_tb.v`
 - `PipelinedCPU_tb.v`
 
-The integration testbench uses the root-level `instructions.mem` program and checks register results, the stored/loaded doubleword, the wrong-path instruction flush, load-use stall detection, branch detection, and forwarding activity.
+The pipeline integration test uses the separate root-level `pipeline_instructions.mem` program so it can exercise pipeline-specific behavior without changing the single-cycle CPU program in `instructions.mem`.
+
+The 10-word pipeline program performs these checks:
+
+| Address | Instruction | Purpose |
+|---|---|---|
+| 0x00 | `addi x1, x0, 5` | Initialize x1 |
+| 0x04 | `addi x2, x0, 3` | Initialize x2 |
+| 0x08 | `add x3, x1, x2` | Exercise forwarding |
+| 0x0C | `sd x3, 0(x0)` | Store the result |
+| 0x10 | `ld x4, 0(x0)` | Load the stored value |
+| 0x14 | `addi x8, x4, 1` | Immediate load-use dependency; expect one stall |
+| 0x18 | `beq x1, x1, +8` | Taken branch |
+| 0x1C | `addi x5, x0, 99` | Wrong-path instruction; must be flushed |
+| 0x20 | `addi x6, x0, 12` | First instruction after the branch |
+| 0x24 | `addi x7, x2, 4` | Following instruction |
+
+The integration testbench checks the register and memory results, the wrong-path instruction flush, load-use stall detection, branch detection, forwarding activity, and that x0 remains zero. The expected final integration summary is 13 passed checks and zero failures when run with the matching RTL sources and memory file.
 
 ## EDA Playground source includes
 
@@ -68,6 +85,6 @@ For the pipelined CPU integration run, place these includes in `design.sv` (one 
 `include "PipelinedCPU.v"
 ```
 
-Use `testbench/pipeline/PipelinedCPU_tb.v` as the testbench and keep `instructions.mem` as a separate text file in the simulation directory.
+Use `testbench/pipeline/PipelinedCPU_tb.v` as the testbench and keep `pipeline_instructions.mem` as a separate text file in the simulation directory. The single-cycle CPU continues to use the root-level `instructions.mem` file.
 
 The implementation should be considered verified only after the testbenches have been run in the simulator and their actual logs reviewed.
