@@ -102,9 +102,9 @@ module CPU #(
         .opcode(opcode),
         .funct3(funct3),
         .funct7(funct7),
-        .RegWrite(RegWriteEnabled),
-        .MemWrite(MemWriteEnabled),
-        .MemRead(MemReadEnabled),
+        .RegWrite(RegWrite),
+        .MemWrite(MemWrite),
+        .MemRead(MemRead),
         .ALUSrc(ALUSrc),
         .MemToReg(MemToReg),
         .Branch(Branch),
@@ -115,7 +115,7 @@ module CPU #(
     // 4. Register File.
     RegisterFile register_file (
         .clk(clk),
-        .RegWrite(RegWrite),
+        .RegWrite(RegWriteEnabled),
         .rs1(rs1),
         .rs2(rs2),
         .rd(rd),
@@ -150,8 +150,8 @@ module CPU #(
     // selected B input (which is the store immediate).
     DataMemory data_memory (
         .clk(clk),
-        .MemRead(MemRead),
-        .MemWrite(MemWrite),
+        .MemRead(MemReadEnabled),
+        .MemWrite(MemWriteEnabled),
         .address(alu_result),
         .write_data(read_data2),
         .read_data(memory_read_data)
