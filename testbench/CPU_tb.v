@@ -93,7 +93,7 @@ module CPU_tb;
 
         $display("================================================");
         $display("       SINGLE-CYCLE RISC-V CPU TESTBENCH");
-        $display("             20 TEST CASES");
+        $display("       22-WORD PROGRAM: BRANCH + PC TRACE");
         $display("================================================");
 
         // Execute the 20 instruction steps in the updated 22-word program.
