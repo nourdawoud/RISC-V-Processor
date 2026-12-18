@@ -681,3 +681,18 @@ Current development stages:
 All submitted work must be original.
 
 Copying Verilog code or design files from another group or external sources is strictly prohibited according to the project specification and may result in disciplinary action.
+
+
+---
+
+## Five-Stage Pipeline Extension
+
+In addition to the required single-cycle CPU, the repository contains a separate five-stage pipelined implementation. The single-cycle design remains in `src/CPU.v`; the pipeline is implemented separately in `src/pipeline/PipelinedCPU.v`.
+
+The pipeline includes the IF, ID, EX, MEM, and WB stages, with pipeline registers between stages. It also includes forwarding, load-use hazard detection, stall handling, and taken-branch flushing.
+
+See [Pipeline_Implementation.md](docs/Pipeline_Implementation.md) for the architecture, source-file list, EDA Playground include list, and testbench instructions.
+
+Pipeline source files are in `src/pipeline/`, and their testbenches are in `testbench/pipeline/`. The pipeline integration test uses the root-level `instructions.mem` file.
+
+The pipeline implementation is not considered verified until its unit and integration testbenches have been run and their simulation logs reviewed.
