@@ -3,6 +3,7 @@
 module RegisterFile_tb;
 
     reg clk;
+    reg reset;
     reg RegWrite;
     reg [4:0] rs1;
     reg [4:0] rs2;
@@ -15,6 +16,7 @@ module RegisterFile_tb;
     // Instantiate the Register File module
     RegisterFile uut (
         .clk(clk),
+        .reset(reset),
         .RegWrite(RegWrite),
         .rs1(rs1),
         .rs2(rs2),
@@ -37,6 +39,7 @@ module RegisterFile_tb;
 
         // Initialize all inputs
         clk = 1'b0;
+        reset = 1'b1;
         RegWrite = 1'b0;
         rs1 = 5'd0;
         rs2 = 5'd0;
@@ -46,6 +49,11 @@ module RegisterFile_tb;
         $display("========================================");
         $display("Register File Testbench Started");
         $display("========================================");
+
+        // Apply synchronous reset to initialize all registers.
+        @(posedge clk);
+        #1;
+        reset = 1'b0;
 
         // Test Case 1: Verify that x0 always reads as zero
         #1;
