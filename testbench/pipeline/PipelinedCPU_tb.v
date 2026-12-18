@@ -27,7 +27,7 @@ module PipelinedCPU_tb;
 
     PipelinedCPU #(
         .IMEM_DEPTH(256),
-        .PROGRAM_WORDS(9),
+        .PROGRAM_WORDS(22),
         .IMEM_FILE("instructions.mem")
     ) dut (
         .clk(clk),
@@ -104,9 +104,6 @@ module PipelinedCPU_tb;
         saw_stall = 1'b0;
         saw_branch = 1'b0;
         saw_forwarding = 1'b0;
-
-        // x5 is a marker: the branch must skip the instruction that writes 99.
-        dut.register_file.registers[5] = 64'd55;
 
         repeat (2) @(posedge clk);
         @(negedge clk);
