@@ -74,6 +74,7 @@ module InstructionMemory_tb;
         check_instruction(64'd76, 32'h06300993, "19: Wrong-path ADDI x19, x0, 99");
         check_instruction(64'd80, 32'h00c00913, "20: ADDI x18, x0, 12");
         check_instruction(64'd84, NOP, "21: NOP");
+        check_instruction(64'd88, NOP, "First unused program word returns NOP");
 
         // Word-alignment and address-range behavior.
         check_instruction(64'd1, NOP, "Unaligned address returns NOP");
