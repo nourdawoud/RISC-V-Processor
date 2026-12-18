@@ -115,6 +115,7 @@ module CPU #(
     // 4. Register File.
     RegisterFile register_file (
         .clk(clk),
+        .reset(reset),
         .RegWrite(RegWriteEnabled),
         .rs1(rs1),
         .rs2(rs2),
