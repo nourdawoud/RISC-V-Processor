@@ -93,9 +93,9 @@ module CPU #(
         .opcode(opcode),
         .funct3(funct3),
         .funct7(funct7),
-        .RegWrite(RegWrite),
-        .MemWrite(MemWrite),
-        .MemRead(MemRead),
+        .RegWrite(RegWrite && !reset),
+        .MemWrite(MemWrite && !reset),
+        .MemRead(MemRead && !reset),
         .ALUSrc(ALUSrc),
         .MemToReg(MemToReg),
         .Branch(Branch),
@@ -177,9 +177,9 @@ module CPU #(
     assign writeback_data_out   = writeback_data;
     assign next_pc_out          = next_pc;
     assign alu_control_out      = ALUControl;
-    assign reg_write_out        = RegWrite;
-    assign mem_read_out         = MemRead;
-    assign mem_write_out        = MemWrite;
+    assign reg_write_out        = RegWrite && !reset;
+    assign mem_read_out         = MemRead && !reset;
+    assign mem_write_out        = MemWrite && !reset;
     assign branch_out           = Branch;
     assign pcsrc_out            = PCSrc;
 
