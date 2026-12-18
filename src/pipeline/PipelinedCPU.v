@@ -26,14 +26,12 @@ module PipelinedCPU #(
     output wire [1:0]  forward_b_out
 );
 
-    localparam NOP = 32'h00000013;
-
     // ----------------------------------------------------------------
     // IF stage: PC and instruction fetch.
     // ----------------------------------------------------------------
     reg [63:0] pc_current;
     wire [31:0] fetched_instruction;
-    wire [63:0] next_pc;
+    wire [63:0] branch_target_ex;
 
     wire [63:0] if_id_pc;
     wire [31:0] if_id_instruction;
@@ -332,7 +330,6 @@ module PipelinedCPU #(
     );
 
     wire [63:0] pc_plus4_ex;
-    wire [63:0] branch_target_ex;
     wire [63:0] next_pc_ex;
     wire branch_taken;
 
