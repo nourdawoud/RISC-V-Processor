@@ -91,6 +91,12 @@ module CPU_tb;
         @(negedge clk);
         reset = 1'b0;
 
+        // Seed the destinations of wrong-path instructions with known
+        // markers. If either branch fails to skip its instruction,
+        // that register will be overwritten with 99.
+        dut.register_file.registers[17] = 64'd55;
+        dut.register_file.registers[19] = 64'd77;
+
         $display("================================================");
         $display("       SINGLE-CYCLE RISC-V CPU TESTBENCH");
         $display("       22-WORD PROGRAM: BRANCH + PC TRACE");
@@ -215,10 +221,10 @@ module CPU_tb;
 
         // 17-18: Branch Verification
 
-        check_value(dut.register_file.registers[17], 64'd0,
+        check_value(dut.register_file.registers[17], 64'd55,
                     "TC17: BEQ skips instruction writing 99 to x17");
 
-        check_value(dut.register_file.registers[19], 64'd0,
+        check_value(dut.register_file.registers[19], 64'd77,
                     "TC18: BLT skips instruction writing 99 to x19");
 
         // 19: Instruction after branches
