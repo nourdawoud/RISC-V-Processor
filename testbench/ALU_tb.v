@@ -61,24 +61,22 @@ module ALU_tb;
     endtask
 
     initial begin
-        // ---------------- ADD (0000) ----------------
-        check("add basic",       4'b0000, 64'd10, 64'd5, 64'd15, 1'b0, 1'b0, 1'b0);
-        check("add zero",        4'b0000, 64'd0,  64'd0, 64'd0,  1'b1, 1'b0, 1'b0);
-        check("add wrap",        4'b0000, 64'hFFFFFFFFFFFFFFFF, 64'd1, 64'd0, 1'b1, 1'b1, 1'b0);
-        check("add negative",    4'b0000, 64'd5, -64'sd8, -64'sd3, 1'b0, 1'b0, 1'b1);
+        // ---------------- AND (0000) ----------------
+        check("and basic",       4'b0000, 64'hF0F0F0F0F0F0F0F0, 64'hFFFF0000FFFF0000, 64'hF0F00000F0F00000, 1'b0, 1'b1, 1'b1);
+        check("and zero",        4'b0000, 64'hAAAAAAAAAAAAAAAA, 64'h5555555555555555, 64'd0, 1'b1, 1'b1, 1'b0);
 
-        // ---------------- SUB (0001) ----------------
-        check("sub basic",       4'b0001, 64'd10, 64'd4, 64'd6, 1'b0, 1'b0, 1'b0);
-        check("sub equal",       4'b0001, 64'd42, 64'd42, 64'd0, 1'b1, 1'b0, 1'b0);
-        check("sub not equal",   4'b0001, 64'd42, 64'd41, 64'd1, 1'b0, 1'b0, 1'b0);
-        check("sub negative",    4'b0001, 64'd3,  64'd5, -64'sd2, 1'b0, 1'b1, 1'b1);
+        // ---------------- OR (0001) ----------------
+        check("or basic",        4'b0001, 64'hAAAAAAAAAAAAAAAA, 64'h5555555555555555, 64'hFFFFFFFFFFFFFFFF, 1'b0, 1'b1, 1'b0);
+        check("or zero",         4'b0001, 64'd0, 64'd0, 64'd0, 1'b1, 1'b0, 1'b0);
 
-        // ---------------- AND (0010) ----------------
-        check("and basic",       4'b0010, 64'hF0F0F0F0F0F0F0F0, 64'hFFFF0000FFFF0000, 64'hF0F00000F0F00000, 1'b0, 1'b0, 1'b0);
-        check("and zero",        4'b0010, 64'hAAAAAAAAAAAAAAAA, 64'h5555555555555555, 64'd0, 1'b1, 1'b1, 1'b0);
+        // ---------------- ADD (0010) ----------------
+        check("add basic",       4'b0010, 64'd10, 64'd5, 64'd15, 1'b0, 1'b0, 1'b0);
+        check("add zero",        4'b0010, 64'd0,  64'd0, 64'd0,  1'b1, 1'b0, 1'b0);
+        check("add wrap",        4'b0010, 64'hFFFFFFFFFFFFFFFF, 64'd1, 64'd0, 1'b1, 1'b1, 1'b0);
+        check("add negative",    4'b0010, 64'd5, -64'sd8, -64'sd3, 1'b0, 1'b0, 1'b1);
 
         // ---------------- XOR (0011) ----------------
-        check("xor basic",       4'b0011, 64'hFF00FF00FF00FF00, 64'h0FF00FF00FF00FF0, 64'hF0F0F0F0F0F0F0F0, 1'b0, 1'b0, 1'b0);
+        check("xor basic",       4'b0011, 64'hFF00FF00FF00FF00, 64'h0FF00FF00FF00FF0, 64'hF0F0F0F0F0F0F0F0, 1'b0, 1'b1, 1'b0);
         check("xor same",        4'b0011, 64'h1234567890ABCDEF, 64'h1234567890ABCDEF, 64'd0, 1'b1, 1'b0, 1'b0);
 
         // ---------------- SLL (0100) ----------------
@@ -94,9 +92,11 @@ module ALU_tb;
         check("srl by 63",       4'b0101, 64'h8000000000000000, 64'd63, 64'd1, 1'b0, 1'b1, 1'b0);
         check("srl logical",     4'b0101, 64'hFFFFFFFFFFFFFFFF, 64'd4, 64'h0FFFFFFFFFFFFFFF, 1'b0, 1'b1, 1'b0);
 
-        // ---------------- OR (0110) ----------------
-        check("or basic",        4'b0110, 64'hAAAAAAAAAAAAAAAA, 64'h5555555555555555, 64'hFFFFFFFFFFFFFFFF, 1'b0, 1'b1, 1'b1);
-        check("or zero",         4'b0110, 64'd0, 64'd0, 64'd0, 1'b1, 1'b0, 1'b0);
+        // ---------------- SUB (0110) ----------------
+        check("sub basic",       4'b0110, 64'd10, 64'd4, 64'd6, 1'b0, 1'b0, 1'b0);
+        check("sub equal",       4'b0110, 64'd42, 64'd42, 64'd0, 1'b1, 1'b0, 1'b0);
+        check("sub not equal",   4'b0110, 64'd42, 64'd41, 64'd1, 1'b0, 1'b0, 1'b0);
+        check("sub negative",    4'b0110, 64'd3,  64'd5, -64'sd2, 1'b0, 1'b1, 1'b1);
 
         // ---------------- SLT (0111) signed ----------------
         check("slt true",        4'b0111, 64'd3, 64'd5, 64'd1, 1'b0, 1'b1, 1'b1);
