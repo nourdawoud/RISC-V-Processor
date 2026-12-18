@@ -2,7 +2,7 @@
 
 module PipelinedCPU #(
     parameter IMEM_DEPTH = 256,
-    parameter PROGRAM_WORDS = 9,
+    parameter PROGRAM_WORDS = 22,
     parameter IMEM_FILE = "instructions.mem"
 )(
     input  wire        clk,
@@ -129,6 +129,7 @@ module PipelinedCPU #(
 
     RegisterFile register_file (
         .clk(clk),
+        .reset(reset),
         .RegWrite(mem_wb_RegWrite && !reset),
         .rs1(id_rs1),
         .rs2(id_rs2),
