@@ -9,6 +9,7 @@ module DataMemory (
     output wire [63:0] read_data
 );
 
+    
     // 1024 words x 64 bits = 8 KB
     reg [63:0] memory [0:1023];
 
