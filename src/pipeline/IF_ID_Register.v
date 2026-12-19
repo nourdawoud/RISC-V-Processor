@@ -11,6 +11,8 @@ module IF_ID_Register (
     output reg  [31:0] instruction_out
 );
 
+
+    
     localparam NOP = 32'h00000013;
 
     always @(posedge clk) begin
@@ -25,5 +27,6 @@ module IF_ID_Register (
             instruction_out <= instruction_in;
         end
     end
+
 
 endmodule
